@@ -2,26 +2,25 @@
     <img src="https://raw.githubusercontent.com/nikhilxsunder/cultivars-data/main/assets/exported/cultivars_data_banner.png"  alt="cultivars-data banner">
 </div>
 
-## The data layer for cultivars: the clients that bring public economic and financial series into a workflow, under one import, published as an optional distribution of its own.
+## The data layer for cultivars: the clients that bring public economic and financial series into a workflow, under one import, published as a distribution of its own.
 
 |                    |                                                                                                                                                                                                                                                                                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Distribution**   | [![PyPI](https://img.shields.io/pypi/v/cultivars-data.svg)](https://pypi.org/project/cultivars-data/) [![Python Versions](https://img.shields.io/pypi/pyversions/cultivars-data.svg)](https://pypi.org/project/cultivars-data/)                                                                                             |
 | **Quality**        | [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)                                                                |
 | **Packaging**      | [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv) [![Hatch project](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pypa/hatch/master/docs/assets/badge/v0.json)](https://github.com/pypa/hatch) |
 | **License**        | [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/nikhilxsunder/cultivars-data/blob/main/LICENSE)                                                                                                                                                                                     |
 | **Parent project** | [![cultivars on PyPI](https://img.shields.io/pypi/v/cultivars.svg?include_prereleases&label=cultivars)](https://pypi.org/project/cultivars/) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23028870.svg)](https://doi.org/10.5281/zenodo.23028870)                                                                    |
 
-> **Not released yet.** There is no `cultivars-data` project on PyPI, and this source tree does not build yet. This file describes release 0.0.1 as it is being prepared; [ROADMAP.md](https://github.com/nikhilxsunder/cultivars-data/blob/main/ROADMAP.md) lists what is left before it ships. The PyPI badges are added when it does.
-
 ## What it is
 
-The models in [cultivars](https://github.com/nikhilxsunder/cultivars) take arrays. The series behind those arrays come from a small number of public providers, each served by a client library with its own repository, documentation and release cycle. `cultivars-data` (import name `cultivars_data`) is where those clients meet. It re-exports each one under a name that says what kind of data it carries, and it is where a provider-neutral way to fetch an aligned panel will be built.
+The models in [cultivars](https://github.com/nikhilxsunder/cultivars) take arrays. The series behind those arrays come from a small number of public providers, each served by a client library with its own repository, documentation and release cycle. `cultivars-data` (import name `cultivars_data`) is where those clients meet. It re-exports them under names that say what kind of data they carry, starting with `economic`, and it is where a provider-neutral way to fetch an aligned panel will be built.
 
-| Name                       | Client                                                  | Provider                                                                   | State              |
-| -------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------ |
-| `cultivars_data.economic`  | [fedfred](https://github.com/nikhilxsunder/fedfred)     | FRED, ALFRED and the GeoFRED maps of the Federal Reserve Bank of St. Louis | In the source tree |
-| `cultivars_data.financial` | [edgar-sec](https://github.com/nikhilxsunder/edgar-sec) | SEC EDGAR                                                                  | Planned            |
-| Not named yet              | [toros](https://github.com/edgar-sec-dev-team/toros)    | To be stated when the client has a release beyond its placeholder          | Planned            |
+| Name                       | Client                                                  | Provider                                                                   | State                                                           |
+| -------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `cultivars_data.economic`  | [fedfred](https://github.com/nikhilxsunder/fedfred)     | FRED, ALFRED and the GeoFRED maps of the Federal Reserve Bank of St. Louis | Available                                                       |
+| `cultivars_data.financial` | [edgar-sec](https://github.com/nikhilxsunder/edgar-sec) | SEC EDGAR                                                                  | Name planned. The client is installed; import it as `edgar_sec` |
+| Not named yet              | [toros](https://github.com/edgar-sec-dev-team/toros)    | To be stated when the client has a release beyond its placeholder          | Name planned. The client is installed; import it as `toros`     |
 
 Nothing here is estimated or transformed. A client returns observations; reducing them to the columns and the sample a question needs is the caller's step today and the connector's later.
 
@@ -33,11 +32,11 @@ Nothing here is estimated or transformed. A client returns observations; reducin
 
 ## How it relates to cultivars
 
-1. **It is optional.** cultivars installs, imports and fits models without this package. The plan is a `data` extra, `pip install "cultivars[data]"`, with `cultivars.data` re-exporting this package on first use.
+1. **cultivars requires it and does not import it.** From cultivars 1.0.0a7, `pip install cultivars` installs this package. No model imports it, and there is no `cultivars.data` module: your code imports `cultivars_data` directly.
 2. **The dependency runs one way.** `cultivars-data` imports nothing from `cultivars`. What crosses the boundary is an array and a tuple of names, which is the input every cultivars model already accepts.
 3. **The version numbers are independent.** A release here does not imply a cultivars release.
 
-None of this is wired yet. As of cultivars 1.0.0a6, `cultivars.data` imports `fedfred` directly and cultivars has no `data` extra. The switch is a paired change in both repositories and is tracked in the roadmap.
+In cultivars 1.0.0a6 and earlier, `cultivars.data` imported `fedfred` directly. 1.0.0a7 removes that module, so `from cultivars.data import economic` becomes `from cultivars_data import economic`.
 
 ## Stability
 
@@ -48,7 +47,7 @@ None of this is wired yet. As of cultivars 1.0.0a6, `cultivars.data` imports `fe
 
 ## Installation
 
-Requires Python 3.12 or later. These commands apply from the first release:
+Requires Python 3.12 or later.
 
 ```bash
 pip install cultivars-data
@@ -60,7 +59,7 @@ With `uv`:
 uv add cultivars-data
 ```
 
-Installing the package installs `fedfred`, and `fedfred` 3.0.0 requires `pandas` and `geopandas` along with `httpx`, `tenacity`, `cachetools` and `asyncache`. An install is therefore much larger than the package's own source, which is a few lines.
+Installing the package installs all three clients: `fedfred`, `edgar-sec` and `toros`. `fedfred` 3.0.0 and `toros` 0.0.1 each require `pandas` and `geopandas`, and all three require `httpx`, `tenacity`, `cachetools` and `asyncache`. An install is therefore much larger than the package's own source, which is a few lines.
 
 ## Credentials
 
@@ -147,7 +146,7 @@ uv run ruff check src && uv run ruff format --check src
 uv run mypy src
 ```
 
-These commands work once the packaging items in the roadmap are done; today the build configuration still points at cultivars' paths. [CONTRIBUTING.md](https://github.com/nikhilxsunder/cultivars-data/blob/main/CONTRIBUTING.md) gives the design rules, the rules for tests that involve a provider, and what a change that touches cultivars or a client has to include.
+[CONTRIBUTING.md](https://github.com/nikhilxsunder/cultivars-data/blob/main/CONTRIBUTING.md) gives the design rules, the rules for tests that involve a provider, and what a change that touches cultivars or a client has to include.
 
 ## Citation
 

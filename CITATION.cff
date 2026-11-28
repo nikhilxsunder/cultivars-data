@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "cultivars-data is the optional data layer of cultivars and is not cited separately. If it contributes to published work, please cite cultivars, using the preferred citation below, and cite the data in the form its provider asks for."
+message: "cultivars-data is the data layer of cultivars and is not cited separately. If it contributes to published work, please cite cultivars, using the preferred citation below, and cite the data in the form its provider asks for."
 type: software
 title: cultivars-data
 abstract: "The data layer for cultivars: the clients that bring public economic and financial series into a time series workflow, re-exported under one import."

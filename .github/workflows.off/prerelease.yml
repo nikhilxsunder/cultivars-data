@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify tag is a prerelease and is on dev
+      - name: Verify tag is a prerelease and is on main
         shell: bash
         run: |
           set -euo pipefail
@@ -44,8 +44,8 @@ jobs:
             || { echo "::error::${TAG} is not a PEP 440 prerelease tag"; exit 1; }
           git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null \
             || { echo "::error::Tag ${TAG} does not exist"; exit 1; }
-          git merge-base --is-ancestor "${TAG}" origin/dev \
-            || { echo "::error::Tag ${TAG} is not reachable from dev"; exit 1; }
+          git merge-base --is-ancestor "${TAG}" origin/main \
+            || { echo "::error::Tag ${TAG} is not reachable from main"; exit 1; }
 
       - name: Install uv
         uses: astral-sh/setup-uv@v6
@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          test -f "dist/cultivars-${version}.tar.gz" \
+          test -f "dist/cultivars_data-${version}.tar.gz" \
             || { echo "::error::No sdist for ${version} in dist/ ($(ls dist))"; exit 1; }
           ls -la dist/
 
@@ -97,7 +97,7 @@ jobs:
           enable-cache: false
 
       - name: Publish to PyPI
-        run: uv publish --check-url https://pypi.org/simple/cultivars/ dist/*
+        run: uv publish --check-url https://pypi.org/simple/cultivars-data/ dist/*
 
   sign-and-release:
     name: Sign and publish GitHub prerelease

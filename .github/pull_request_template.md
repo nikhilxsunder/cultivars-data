@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- Describe what this PR does and why. Focus on the user-visible behavior in cultivars. -->
+<!-- Describe what this PR does and why. -->
 
 ## Related Issues / Discussions
 
@@ -9,9 +9,9 @@
 ## Type of Change
 
 - [ ] Bug fix
-- [ ] New feature (new model, identification scheme, prior, or estimator)
-- [ ] Numerical correctness fix / reference-comparison update
-- [ ] Performance improvement
+- [ ] New re-export or provider
+- [ ] Connector feature (fetching, alignment, vintages, the panel record)
+- [ ] Change to which client versions are required
 - [ ] Documentation update
 - [ ] Refactor / internal change
 - [ ] CI / tooling / packaging
@@ -19,56 +19,53 @@
 ## Public API Impact
 
 - [ ] No public API changes
-- [ ] Adds new public API (functions, classes, arguments, or return types)
-- [ ] Changes existing public API
-- [ ] Removes or deprecates public API
-- [ ] **Changes a locked decision in `architecture.md` §6** (requires a major version bump and a doc update in the same PR)
+- [ ] Adds a public name (re-export, function, class, argument, or field)
+- [ ] Changes an existing public name
+- [ ] Removes or deprecates a public name
 
 If there **are** API changes, describe them clearly (including any breaking changes):
 
-<!-- e.g. "VAR(y=df, p=4).fit() now returns a VARResult with a .diagnostics sub-object instead of exposing residuals at the top level" -->
+<!-- e.g. "edgar-sec is re-exported as cultivars_data.financial" -->
 
-## Architecture Compliance
+## Design Rules
 
-<!-- Confirm the change respects the binding architecture. Tick what applies. -->
+<!-- The rules in CONTRIBUTING.md under "Design Rules". Tick what applies. -->
 
-- [ ] Respects layer boundaries — no upward/backward imports (`import-linter` passes)
-- [ ] Follows the three-object discipline (one `Spec`, one `Estimator`, one `Result` per file)
-- [ ] Composition via strategy objects, not new subclasses (no `BVAR_Minnesota_SV_*` classes)
-- [ ] Substrate purity preserved (`core/` and `state_space/` import only `numpy` + `scipy`)
+- [ ] Clients are re-exported, not wrapped, subclassed or re-documented
+- [ ] No HTTP in this package: every request to a provider goes through its client
+- [ ] Importing `cultivars_data` makes no request, reads no file and looks up no credential
+- [ ] No key is read, stored, logged or echoed by this package
+- [ ] Nothing is imported from `cultivars`
+- [ ] Nothing is persisted: no cache on disk, no bundled or recorded provider data
 - [ ] MIT header present on any new `.py` file
-- [ ] N/A — this PR does not touch library code
+- [ ] N/A: this PR does not touch library code
 
 ## How to Test
 
 <!-- Provide concrete steps / commands for reviewers. -->
 
 ```bash
-# Full suite
-uv run pytest
-
-# Targeted, e.g. a specific module or property tests
-uv run pytest tests/core -k stability
-uv run pytest -k property --hypothesis-show-statistics
+# Full suite, offline and with no API key set
+uv run pytest tests --doctest-modules src
 
 # Coverage
-uv run pytest --cov=cultivars --cov-report=term-missing
-
-# Docs (if relevant)
-cd docs && make html
+uv run pytest tests --cov=src/cultivars_data --cov-report=term-missing
 ```
+
+<!-- If you also checked the change against a live provider, say so here, with the client version. -->
 
 ## Checklist
 
-- [ ] Tests added/updated and pass locally
-- [ ] Coverage ≥ 90% overall (100% branch on `core/` if touched)
-- [ ] Reference-comparison test added/updated if this adds or changes an estimator (vs. statsmodels / R / analytic values)
-- [ ] `uv run mypy src/cultivars/`, `uv run ruff check`, `uv run ruff format --check`, and `uv run import-linter` all pass
-- [ ] Docs updated (Google-style docstrings and/or Sphinx) if behavior or API changed
-- [ ] Examples and `CHANGELOG` updated if relevant
+- [ ] Tests added/updated and pass locally with no network and no API key
+- [ ] Fixtures are synthetic; no recorded provider response is committed
+- [ ] `uv run mypy src`, `uv run ruff check src` and `uv run ruff format --check src` all pass
+- [ ] Docstrings updated (Google style) if behavior or API changed
+- [ ] `CHANGELOG` updated if relevant
+- [ ] Paired cultivars pull request linked if a name cultivars' examples or documentation use changed
 - [ ] Commits are signed off (DCO: `git commit -s`)
-- [ ] No unexpected changes to generated files (docs build artifacts, cache, lockfile churn, etc.)
+- [ ] No API key in the diff, the description or any pasted output
+- [ ] No unexpected changes to generated files (cache, lockfile churn, etc.)
 
 ## Additional Context
 
-<!-- Anything reviewers should know: references implemented (with citation), known limitations, follow-up work. -->
+<!-- Anything reviewers should know: provider terms that bear on the change, known limitations, follow-up work. -->

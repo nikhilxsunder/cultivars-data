@@ -1,4 +1,4 @@
-# filepath: /src/cultivars/__about__.py
+# filepath: /src/cultivars_data/__about__.py
 #
 # Copyright (c) 2026 Nikhil Sunder
 #
@@ -25,36 +25,34 @@ The build reads ``__version__`` from this file (``[tool.hatch.version]``
 in ``pyproject.toml`` points here), so the distribution's version and
 the installed package's agree by construction rather than by a release
 checklist; bump it here and nowhere else. The remaining names are the
-identity strings the documentation build and the distribution metadata
-share -- title, one-line and long descriptions, author, licence,
-repository and documentation URLs -- kept as plain module attributes so
-that ``cultivars.__about__.__version__`` is readable without importing
-anything that touches ``numpy`` or ``scipy``.
+identity strings the distribution metadata shares -- title, one-line
+and long descriptions, author, licence, repository and documentation
+URLs -- kept as plain module attributes.
 
-The version follows PEP 440. A pre-release tag (``1.0.0a1``) marks an
-API that may still move; a final ``1.0.0`` is the point after which
-public names in the leaf modules are stable and removals go through a
-deprecation cycle.
+The version follows PEP 440. The package is in its ``0.0.x`` series:
+any release may rename or remove a name, and ``CHANGELOG.md`` says
+which. A final ``1.0.0`` is the point after which the names this
+package defines are stable and removals go through a deprecation cycle.
 
 Example:
     >>> import re
-    >>> from cultivars.__about__ import __version__, __title__, __license__
+    >>> from cultivars_data.__about__ import __version__, __title__, __license__
     >>> __title__, __license__
-    ('cultivars', 'MIT')
+    ('cultivars-data', 'MIT')
     >>> bool(re.fullmatch(r"\d+\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?(\.dev\d+)?", __version__))
     True
 """
 
-__title__ = "cultivars"
+__title__ = "cultivars-data"
 __description__ = (
-    "Research-grade time series econometrics: ARIMA to state space, VAR to structural"
-    " identification, Bayesian and spectral methods."
+    "The data layer for cultivars: clients for public economic and financial data,"
+    " re-exported under one import."
 )
-__summary__ = "Research-grade time series econometrics."
+__summary__ = "The data layer for cultivars."
 __version__ = "0.0.1"
 __copyright__ = "Copyright (c) 2026 Nikhil Sunder"
 __author__ = "Nikhil Sunder"
 __email__ = "nsunder724@gmail.com"
 __license__ = "MIT"
-__repository__ = "https://github.com/nikhilxsunder/cultivars"
-__docs__ = "https://nikhilxsunder.github.io/cultivars"
+__repository__ = "https://github.com/nikhilxsunder/cultivars-data"
+__docs__ = "https://github.com/nikhilxsunder/cultivars-data#readme"

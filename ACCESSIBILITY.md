@@ -1,6 +1,6 @@
 # Accessibility
 
-cultivars-data is the optional data layer of [cultivars](https://github.com/nikhilxsunder/cultivars). It has no user interface, draws no figures and renders no reports. What a person reads when using it is almost entirely produced by the clients it re-exports: their error messages, their dataframes and their documentation. This file states what this package is responsible for, what it passes through unchanged, what has not been checked, and how to report a barrier.
+cultivars-data is the data layer of [cultivars](https://github.com/nikhilxsunder/cultivars). It has no user interface, draws no figures and renders no reports. What a person reads when using it is almost entirely produced by the clients it re-exports: their error messages, their dataframes and their documentation. This file states what this package is responsible for, what it passes through unchanged, what has not been checked, and how to report a barrier.
 
 This is a statement of current behavior, not a conformance claim. The package has not been through a formal audit against WCAG or any other standard, and no automated accessibility testing runs in CI.
 
@@ -44,13 +44,12 @@ This package adds no message of its own today. When something goes wrong in a ca
 
 These are accurate as of 2026-11-28.
 
-| #   | Gap                                                                                                                                                  | Effect                                                                                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1   | The package docstring was written for `cultivars.data`. It names that module, and its cross-references resolve only inside cultivars' documentation. | Help text that describes a different import path from the one you used, and navigation targets that do not exist. |
-| 2   | There is no documentation site for this package.                                                                                                     | The README and the docstring are the only documentation, and neither is searchable or navigable by landmark.      |
-| 3   | The badges in the README are images supplied by third-party services, and their alternative text is a short label, not the value the badge displays. | A screen-reader user hears "Ruff" or "DOI" without the status the image shows.                                    |
-| 4   | Clients' error messages, dataframes and documentation have not been reviewed by this project.                                                        | Statements above about a client are limited to the one message named.                                             |
-| 5   | No assistive-technology testing has been done on any surface.                                                                                        | Everything in this file comes from reading source, not from using a screen reader, magnifier or voice control.    |
+| #   | Gap                                                                                                                                                  | Effect                                                                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1   | There is no documentation site for this package.                                                                                                     | The README and the docstring are the only documentation, and neither is searchable or navigable by landmark.   |
+| 2   | The badges in the README are images supplied by third-party services, and their alternative text is a short label, not the value the badge displays. | A screen-reader user hears "Ruff" or "DOI" without the status the image shows.                                 |
+| 3   | Clients' error messages, dataframes and documentation have not been reviewed by this project.                                                        | Statements above about a client are limited to the one message named.                                          |
+| 4   | No assistive-technology testing has been done on any surface.                                                                                        | Everything in this file comes from reading source, not from using a screen reader, magnifier or voice control. |
 
 ## Reporting a Barrier
 

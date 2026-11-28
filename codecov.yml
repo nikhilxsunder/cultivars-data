@@ -36,10 +36,6 @@ ignore:
   - "tests/**"
   - "**/__init__.py"
   - "**/conftest.py"
-  - "**/version.py"
-  - "**/typing.py"
-  - "docs/**"
-  - "examples/**"
   - ".venv/**"
 
 flags:

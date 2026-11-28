@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "cultivars-data"
 dynamic = ["version"]
-description = "Research-grade time series econometrics: ARIMA to state space, VAR to structural identification, Bayesian and spectral methods."
+description = "The data layer for cultivars: clients for public economic and financial data, re-exported under one import."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -13,8 +13,8 @@ authors = [
 ]
 requires-python = ">=3.12,<4.0"
 keywords = [
-    "econometrics", "time series", "vector autoregression", "VAR", "state space", "Kalman filter",
-    "Bayesian", "spectral analysis", "forecasting", "macroeconomics",
+    "econometrics", "time series", "macroeconomics", "economic data", "financial data",
+    "data access", "FRED", "ALFRED", "SEC EDGAR",
 ]
 classifiers = [
     'Programming Language :: Python',
@@ -27,92 +27,47 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Financial and Insurance Industry",
-    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Office/Business :: Financial :: Investment",
     "Typing :: Typed",
 ]
 dependencies = [
-    "cultivars-engine==0.0.3",
-    "ns-sdn",
+    "fedfred",
+    "edgar-sec",
+    "toros",
 ]
 
-[project.optional-dependencies]
-pandas = ["pandas"]
-polars = ["polars"]
-# cuda-12 = ["cupy-cuda12x"]
-# cuda-13 = ["cupy-cuda13x"]
-# rocm = ["cupy-rocm-7-0"]
-# mlx = ["mlx"]
-
-
 [project.urls]
-Repository    = "https://github.com/nikhilxsunder/cultivars/tree/dev"
-Documentation = "https://nikhilxsunder.github.io/cultivars/"
+Repository = "https://github.com/nikhilxsunder/cultivars-data"
+Changelog  = "https://github.com/nikhilxsunder/cultivars-data/blob/main/CHANGELOG.md"
+Issues     = "https://github.com/nikhilxsunder/cultivars-data/issues"
 
 # ── Composable dependency groups ─────────────────────────────────────────────
 # Each group is independently installable; `dev` composes all of them.
 # CI jobs use the minimal group they need (e.g. --group test for test runs).
 
 [dependency-groups]
-extras = [ "pandas", "polars" ]
-types = [
-    "scipy-stubs",
-]
 test = [
     "pytest",
     "pytest-cov",
     "pytest-asyncio",
     "pytest-mock",
     "hypothesis",
-    { include-group = "types" },
 ]
 lint = [
     "ruff",
     "mypy",
     "bandit",
     "pip-audit",
-    { include-group = "types" },
-]
-docs = [
-    "sphinx",
-    "pydata-sphinx-theme",
-    "sphinx-design",
-    "sphinx-autodoc-typehints",
-    "myst-parser",
-    "linkify-it-py",
-    "sphinx-sitemap",
-    "sphinxext-opengraph",
-    "matplotlib",
-    "sphinx-codeautolink",
-    "sphinx-copybutton",
-    "sphinx-remove-toctrees",
-    "sphinx-last-updated-by-git",
-    "sphinxcontrib-bibtex",
-    "sphinx-gallery",
-    "sphinx-tippy",
-]
-notebooks = [
-    "jupyterlab",
-    "ipykernel",
-    "ipympl",
-    "ipywidgets",
-    "jupyterlab-lsp",
-    "nbdime",
-    "notebook",
-    "matplotlib",
 ]
 tools = [
     "pre-commit",
     "tox",
     "tox-uv",
-    { include-group = "types" }
 ]
 dev = [
-    { include-group = "types" },
     { include-group = "test" },
     { include-group = "lint" },
-    { include-group = "docs" },
-    { include-group = "notebooks" },
     { include-group = "tools" },
 ]
 
@@ -124,10 +79,10 @@ managed = true
 # ── build ────────────────────────────────────────────────────────────────────
 
 [tool.hatch.version]
-path = "src/cultivars/__about__.py"
+path = "src/cultivars_data/__about__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cultivars"]
+packages = ["src/cultivars_data"]
 
 [tool.hatch.build.targets.sdist]
 exclude = [
@@ -138,10 +93,6 @@ exclude = [
     "benchmarks",
     "conda-forge",
     "conda-recipe",
-    "docs",
-    "examples",
-    "node_modules",
-    "paper",
     "*.md",
     "!README.md",
     "!CHANGELOG.md",
@@ -164,14 +115,8 @@ ignore = ["D203", "D213"]
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ruff.lint.per-file-ignores]
-"examples/plot_*.py" = ["D"]
-
-[tool.ruff.lint.isort]
-known-local-folder = ["_fred"]
-
 [tool.bandit]
-exclude_dirs = ["tests", "docs"]
+exclude_dirs = ["tests"]
 
 [tool.pytest.ini_options]
 addopts = "--cov=src --cov-report=term-missing --cov-report=html"

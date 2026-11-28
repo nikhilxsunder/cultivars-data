@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      CULTIVARS_SRC: "src/cultivars"
-      CULTIVARS_TESTS: "tests"
+      PACKAGE_SRC: "src/cultivars_data"
+      PACKAGE_TESTS: "tests"
       REPORT_DIR: "reports/"
 
     steps:
@@ -35,19 +35,19 @@ jobs:
       - name: Pytest with coverage
         run: |
           uv run pytest \
-            --cov="${CULTIVARS_SRC}" \
+            --cov="${PACKAGE_SRC}" \
             --cov-report=term-missing \
             --cov-report=xml:"${REPORT_DIR}/coverage.xml"
 
       - name: Ruff
         run: |
-          uv run ruff check "${CULTIVARS_SRC}" "${CULTIVARS_TESTS}" \
+          uv run ruff check "${PACKAGE_SRC}" "${PACKAGE_TESTS}" \
             --output-format=concise \
             > "${REPORT_DIR}/ruff.txt" || true
 
       - name: MyPy
         run: |
-          uv run mypy "${CULTIVARS_SRC}" "${CULTIVARS_TESTS}" \
+          uv run mypy "${PACKAGE_SRC}" "${PACKAGE_TESTS}" \
             --no-pretty \
             --show-column-numbers \
             --show-error-codes \
@@ -55,6 +55,6 @@ jobs:
 
       - name: Bandit
         run: |
-          uv run bandit -r "${CULTIVARS_SRC}" \
+          uv run bandit -r "${PACKAGE_SRC}" \
             -f json \
             -o "${REPORT_DIR}/bandit.json" || true

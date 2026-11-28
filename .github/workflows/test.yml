@@ -2,7 +2,7 @@ name: Tests and Coverage
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,6 +10,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The last steps commit TEST_COVERAGE.md back to main.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          uv run pytest tests --disable-warnings --cov=src/cultivars --cov-report=xml --cov-report=term 2>&1 | tee coverage_output.txt
+          uv run pytest tests --doctest-modules src --disable-warnings --cov=src/cultivars_data --cov-report=xml --cov-report=term 2>&1 | tee coverage_output.txt
 
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.14'
@@ -40,7 +43,7 @@ jobs:
           file: ./coverage.xml
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
-          name: cultivars-coverage
+          name: cultivars-data-coverage
           verbose: true
 
       - name: Extract coverage percentage
@@ -73,13 +76,13 @@ jobs:
           To run the test suite with coverage:
 
           \`\`\`bash
-          pytest --cov=src/cultivars tests/
+          pytest --cov=src/cultivars_data tests/
           \`\`\`
 
           For a detailed HTML report:
 
           \`\`\`bash
-          pytest --cov=src/cultivars tests/ --cov-report=html
+          pytest --cov=src/cultivars_data tests/ --cov-report=html
           \`\`\`
 
           Then open \`htmlcov/index.html\` in your browser to view the report.

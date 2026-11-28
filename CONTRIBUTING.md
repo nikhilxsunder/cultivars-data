@@ -1,6 +1,6 @@
 # Contributing to cultivars-data
 
-cultivars-data is the optional data layer of [cultivars](https://github.com/nikhilxsunder/cultivars). It sits between two kinds of project it does not own: the client libraries that talk to data providers, and the models that consume what they return. Most changes proposed here turn out to belong in one of those, so this file starts with where a change goes.
+cultivars-data is the data layer of [cultivars](https://github.com/nikhilxsunder/cultivars). It sits between two kinds of project it does not own: the client libraries that talk to data providers, and the models that consume what they return. Most changes proposed here turn out to belong in one of those, so this file starts with where a change goes.
 
 Conventions shared with cultivars (docstring style, typing, error handling) are restated briefly so this file stands alone.
 
@@ -59,7 +59,7 @@ The project uses [uv](https://docs.astral.sh/uv/).
 
 3. **A key, only if you will call a provider.** Nothing in the test suite needs one. To try a client by hand, set `FRED_API_KEY` in your shell or in a `.env` file, which is git-ignored.
 
-The build configuration still points at cultivars' paths, so `uv sync` does not complete on a fresh clone until the packaging items in [ROADMAP.md](ROADMAP.md) are done. A pull request that does one of those items is the most useful contribution at this stage.
+The repository items that [ROADMAP.md](ROADMAP.md) lists for the next release are the most useful contributions at this stage.
 
 ## Design Rules
 
@@ -104,8 +104,8 @@ Any suppressed warning (`# noqa`, `# type: ignore`) carries the specific code an
 
 ### Current State
 
-- `tests/` is empty. `uv run pytest` collects nothing.
-- The two source files carry docstring examples written for cultivars. The one in `__about__.py` imports `cultivars.__about__`, and the one in `__init__.py` imports a cultivars model and otherwise needs a key and a network connection. Neither runs from this repository.
+- `tests/test_package.py` covers the package surface: the re-export is the client module itself, `__all__` lists exactly the re-exports, the metadata names this package, and a fresh interpreter imports the package with sockets refused and no key set.
+- The two source files carry docstring examples. They run offline with `uv run pytest tests --doctest-modules src`, which is the command CI runs; the lines that call a provider are skipped.
 
 ### Tests and the Network
 
@@ -136,7 +136,7 @@ Any suppressed warning (`# noqa`, `# type: ignore`) carries the specific code an
 
 ## Changes That Touch cultivars or a Client
 
-**Adding or renaming a re-export.** A name here becomes a name users import, and `cultivars.data` will re-export it. Such a change needs:
+**Adding or renaming a re-export.** A name here becomes a name users import, and one that cultivars' documentation and examples use. Such a change needs:
 
 1. An issue that states the name, the client and the kind of data, agreed before the pull request.
 2. A worked example that takes the client's output to an array a model accepts.
@@ -146,7 +146,7 @@ Any suppressed warning (`# noqa`, `# type: ignore`) carries the specific code an
 
 **A bug in a client.** Report it to the client. A workaround here is accepted only with a link to that report and a comment that says when it can be removed.
 
-**Anything cultivars will see.** Once cultivars has its `data` extra, a rename or removal here breaks `cultivars.data`. Search cultivars for the name (`grep -rn "the_name" ../cultivars/src`) and open the paired pull request there before this one is merged.
+**Anything cultivars will see.** cultivars requires this package, and its examples and documentation import from it. Search cultivars for the name (`grep -rn "the_name" ../cultivars/examples ../cultivars/docs`) and open the paired pull request there before this one is merged.
 
 ## Submitting Code Changes
 
@@ -156,7 +156,7 @@ Any suppressed warning (`# noqa`, `# type: ignore`) carries the specific code an
 4. **Sign off your commits (DCO).** Every commit carries a `Signed-off-by` line certifying that you have the right to contribute the code under the project license:
 
    ```bash
-   git commit -s -m "fix: rename the package directory to cultivars_data"
+   git commit -s -m "fix: repoint the test workflow to cultivars_data"
    ```
 
    This indicates agreement to the [Developer Certificate of Origin](DCO.md). Pull requests with commits that are not signed off will not be merged. Cryptographically signed commits (`-S`) are encouraged in addition.
@@ -172,24 +172,30 @@ Any suppressed warning (`# noqa`, `# type: ignore`) carries the specific code an
 
 ## Continuous Integration
 
-No workflow runs in this repository yet. The workflows copied from cultivars are disabled under `.github/workflows.off` and still reference cultivars' paths. Until they are repointed, the local commands under [Static Analysis](#static-analysis) and [Testing](#testing) are the gate a reviewer applies.
+Six workflows run on pull requests and on pushes to `main`:
+
+- `test.yml` runs the tests and the docstring examples on Python 3.12 to 3.14 and uploads coverage. On `main` it also commits a refreshed `TEST_COVERAGE.md`.
+- `analyze.yml` runs `ruff`, `mypy`, `bandit` and `pip-audit`. Its steps are advisory and do not fail the job, so run the commands under [Static Analysis](#static-analysis) yourself.
+- `reports.yml` writes coverage, lint, type and `bandit` reports.
+- `codeql.yml`, `dependency-review.yml` and `scorecards.yml` are the security checks described in [SECURITY.md](SECURITY.md).
+
+The release workflows, `release.yml` and `prerelease.yml`, are parked under `.github/workflows.off` until PyPI Trusted Publishing and the signing secrets are configured for this repository.
 
 ## Documentation
 
 - The docstring is the documentation. Write it for a reader who knows what a time series is and does not know this codebase.
 - Document what this package adds. Do not restate a client's API; link to the client's documentation.
-- The module docstring was written for `cultivars.data` and still says so. Correct such references when you touch the file.
 - Markdown files use ordered heading levels, descriptive link text, and fenced code blocks with a language. `prettier` formats them on commit.
 - See [ACCESSIBILITY.md](ACCESSIBILITY.md) for what applies to error messages and docstrings.
 
 ## Release Process
 
-Releases are cut by the maintainer. No release exists yet; this is the process the first one follows.
+Releases are cut by the maintainer. Release 0.0.1 was built with `uv build` and uploaded with `uv publish` and an API token. From the next release the process is:
 
 1. A pull request bumps `__version__` in `src/cultivars_data/__about__.py` and moves the Unreleased entries in `CHANGELOG.md` under the new version and date.
 2. The merge commit on `main` is tagged `vX.Y.Z` with a signed tag.
 3. The release workflow builds the distribution and publishes it to PyPI through Trusted Publishing, with attestations.
-4. Once cultivars has its `data` extra, a pull request there updates the requirement if the release calls for it.
+4. A pull request in cultivars updates its requirement if the release calls for it.
 
 Versioning: the package is in `0.0.x`. Until 1.0.0 any release may change any name, and the CHANGELOG says which.
 

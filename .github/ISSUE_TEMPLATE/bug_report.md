@@ -20,9 +20,10 @@ A clear description of what you expected to happen.
 
 **Environment:**
 
-- cultivars version:
+- cultivars-data version:
+- Client and its version (fedfred, edgar-sec or toros):
 - Python version:
 - OS:
 
 **Additional context**
-Add any other context about the problem here.
+Add any other context about the problem here. Remove your API key from anything you paste, including request URLs in a traceback.
