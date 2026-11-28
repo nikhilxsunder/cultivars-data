@@ -1,0 +1,168 @@
+name: Build and Publish Prerelease
+
+on:
+  push:
+    tags:
+      # PEP 440 prerelease segments only: v1.2.3a1, v1.2.3b2, v1.2.3rc1
+      - "v[0-9]+.[0-9]+.[0-9]+[ab][0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+rc[0-9]+"
+  # Re-run for a tag that already exists, e.g. after a workflow fix: the tag
+  # is checked out and verified exactly as a tag push would be.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing prerelease tag to publish (e.g. v1.0.0a2)"
+        required: true
+        type: string
+
+# Every job needs the tag name; a tag push supplies it as the ref, a manual
+# run supplies it as the input.
+env:
+  TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+
+concurrency:
+  group: prerelease-${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag is a prerelease and is on dev
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(a|b|rc)[0-9]+$ ]] \
+            || { echo "::error::${TAG} is not a PEP 440 prerelease tag"; exit 1; }
+          git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null \
+            || { echo "::error::Tag ${TAG} does not exist"; exit 1; }
+          git merge-base --is-ancestor "${TAG}" origin/dev \
+            || { echo "::error::Tag ${TAG} is not reachable from dev"; exit 1; }
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Build package
+        run: uv build
+
+      - name: Verify tag matches built version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          test -f "dist/cultivars-${version}.tar.gz" \
+            || { echo "::error::No sdist for ${version} in dist/ ($(ls dist))"; exit 1; }
+          ls -la dist/
+
+      - name: Store the distribution packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish-to-pypi:
+    name: Publish prerelease to PyPI
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download all the dists
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: false
+
+      - name: Publish to PyPI
+        run: uv publish --check-url https://pypi.org/simple/cultivars/ dist/*
+
+  sign-and-release:
+    name: Sign and publish GitHub prerelease
+    needs:
+      - publish-to-pypi
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Download all the dists
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Sign the dists with Sigstore
+        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        with:
+          inputs: >-
+            ./dist/*.tar.gz
+            ./dist/*.whl
+
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@v7
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: GPG sign packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in dist/*.tar.gz dist/*.whl; do
+            echo "Signing $file"
+            gpg --detach-sign --armor "$file"
+          done
+          ls -la dist/
+
+      - name: Verify GPG signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asc in dist/*.asc; do
+            echo "Verifying ${asc%.asc}"
+            gpg --verify "$asc" "${asc%.asc}"
+          done
+
+      - name: Create GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          draft: false
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.whl
+            dist/*.asc
+            dist/*.sigstore.json
+          token: ${{ secrets.GITHUB_TOKEN }}
