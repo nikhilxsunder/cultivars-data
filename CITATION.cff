@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "cultivars-data is the optional data layer of cultivars and is not cited separately. If it contributes to published work, please cite cultivars, using the preferred citation below, and cite the data in the form its provider asks for."
+type: software
+title: cultivars-data
+abstract: "The data layer for cultivars: the clients that bring public economic and financial series into a time series workflow, re-exported under one import."
+authors:
+  - family-names: Sunder
+    given-names: Nikhil
+    email: nsunder724@gmail.com
+license: MIT
+repository-code: "https://github.com/nikhilxsunder/cultivars-data"
+url: "https://github.com/nikhilxsunder/cultivars-data"
+keywords:
+  - econometrics
+  - time series
+  - economic data
+  - financial data
+  - FRED
+  - macroeconomics
+preferred-citation:
+  type: software
+  title: "cultivars: Research-grade time series econometrics for Python"
+  authors:
+    - family-names: Sunder
+      given-names: Nikhil
+      email: nsunder724@gmail.com
+  year: 2026
+  doi: 10.5281/zenodo.23028870
+  url: "https://github.com/nikhilxsunder/cultivars"
+  license: MIT
